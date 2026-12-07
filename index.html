@@ -79,8 +79,8 @@ var tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
 try{if(tg){tg.ready();tg.expand();if(tg.colorScheme==='dark')document.documentElement.classList.add('dark')}}catch(e){}
 var app=document.getElementById('app'),nav=document.getElementById('nav');
 var NS='http://www.w3.org/2000/svg';
-var TABS=[['strategy','Стратегия'],['analytics','Аналитика'],['content','Контент'],['budget','Бюджет']];
-var DATA=null,TAB='strategy';
+var TABS=[['analytics','Статистика'],['content','Reels']];
+var DATA=null,TAB='analytics';
 var MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
 
 function el(t,cls,txt,parent){var e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;if(parent)parent.appendChild(e);return e}
@@ -187,27 +187,15 @@ function chart(host,rows){
   xs.forEach(function(p,i){var tx=sv('text',{x:x(p.t),y:H-8,fill:'var(--moss)','font-size':10.5,'text-anchor':pts.length===1?'middle':(i?'end':'start')},svg);tx.textContent=dt(new Date(p.t).toISOString().slice(0,10))});
 }
 function vAnalytics(d){
-  title('Как растём','',''); app.lastChild.textContent='';app.lastChild.appendChild(document.createTextNode('Как '));el('em',null,'растём',app.lastChild);
+  title('Подписчики','','');
   var a=d.analytics||{};
   var c=el('div','card',null,app);
   el('div','lbl','Подписчики по дням',c);
   var h=el('div',null,null,c);h.style.marginTop='10px';
   chart(h,a.followers||[]);
   var lg=el('div','leg',null,c);
-  var l1=el('span',null,'Instagram',lg);var i1=document.createElement('i');i1.style.background='var(--accent)';l1.insertBefore(i1,l1.firstChild);
+  var l1=el('span',null,'Instagram @katyarta',lg);var i1=document.createElement('i');i1.style.background='var(--accent)';l1.insertBefore(i1,l1.firstChild);
   var l2=el('span',null,'Telegram',lg);var i2=document.createElement('i');i2.style.background='var(--gold)';l2.insertBefore(i2,l2.firstChild);
-  var h2=el('h2',null,'Во',app);el('em',null,'ронки',h2);h2.textContent='';h2.appendChild(document.createTextNode('Во'));h2.appendChild(el('em',null,'ронки'));
-  var fs=a.funnels||[];
-  if(!fs.length){el('div','card empty','Воронок пока нет',app);return}
-  summary(app,fs);
-  var live=[],dead=[];
-  fs.forEach(function(f){var any=(f.stages||[]).some(function(s){return s.count>0});(any?live:dead).push(f)});
-  live.forEach(function(f){funnel(app,f)});
-  if(dead.length){
-    var det=el('details','card',null,app);
-    el('summary',null,'Ещё '+dead.length+' '+plural(dead.length,['воронка','воронки','воронок'])+' без движения',det);
-    dead.forEach(function(f){var r=el('div','kv',null,det);el('span',null,txt(f.funnel),r);el('b',null,'0',r)});
-  }
 }
 function plural(n,f){var m=n%10,h=n%100;if(m===1&&h!==11)return f[0];if(m>=2&&m<=4&&(h<10||h>=20))return f[1];return f[2]}
 function summary(p,fs){
@@ -260,7 +248,7 @@ function funnel(p,f){
   el('div','muted','на '+dtm(f.as_of),c).style.marginTop='8px';
 }
 
-var GROUPS=[['выбрано','Выбрано'],['в работе','В работе'],['готово','Готово'],['опубликовано','Опубликовано']];
+var GROUPS=[['выбрано','Выбрано'],['план готов','Сценарий готов'],['ждёт съёмки','Ждёт съёмки'],['ждёт сборки','Аватар в очереди'],['собирается','Генерация аватара'],['готово','Готово на проверку'],['в работе','В работе']];
 function openLink(u,e){
   if(tg&&tg.openLink){e.preventDefault();try{tg.openLink(u)}catch(x){window.open(u,'_blank')}}
 }
@@ -275,10 +263,10 @@ function reel(p,r){
   if(r.verdict){var v=String(r.verdict),m=/Вердикт:\s*([^\n]*)/.exec(v);el('div','ver',m?m[1]:v,c)}
 }
 function vContent(d){
-  title('Контент','',''); app.lastChild.textContent='';app.lastChild.appendChild(document.createTextNode('Что в '));el('em',null,'работе',app.lastChild);
+  title('Reels','',''); app.lastChild.textContent='';app.lastChild.appendChild(document.createTextNode('Личный блог '));el('em',null,'@katyarta',app.lastChild);
   var all=d.content||[];
   var active=all.filter(function(r){return r.status!=='показано'});
-  if(!active.length)el('div','card empty','Пока пусто: выбери идею кнопкой Беру в боте',app);
+  if(!active.length)el('div','card empty','Пока нет сценариев для @katyarta',app);
   GROUPS.forEach(function(g){
     var rs=all.filter(function(r){return r.status===g[0]});
     if(!rs.length)return;
@@ -293,41 +281,8 @@ function vContent(d){
   }
 }
 function vBudget(d){
-  title('Бюджет','',''); app.lastChild.textContent='';app.lastChild.appendChild(document.createTextNode('Кредиты '));el('em',null,'HeyGen',app.lastChild);
-  var b=d.budget||{};var m=b.money||{};
-  var c=el('div','card dark',null,app);
-  el('div','lbl','Остаток кредитов',c);
-  var row=el('div','row',null,c);row.style.cssText='align-items:baseline;gap:14px';
-  el('div','big',num(b.credits_left),row).style.margin='8px 0 6px';
-  if(isNum(m.credits_left_rub))el('div','mid',num(m.credits_left_rub)+' ₽',row);
-  el('div','muted','Откуда цифра: '+txt(b.source)+', на '+dtm(b.as_of),c);
-  var k=el('div','card',null,app);
-  kv(k,'Лимит на один ролик',num(b.limit_per_reel));
-  kv(k,'Потрачено (журнал бота)',num(b.spent_total)+(isNum(m.spent_total_rub)?' · '+num(m.spent_total_rub)+' ₽':''));
-  if(isNum(m.rub_per_credit))kv(k,'Курс',num(m.rub_per_credit,2)+' ₽/кредит (счёт ÷ кредиты по журналу кабинета, курс '+num(m.rub_per_usd,2)+' ₽/$)');
-  if(isNum(m.total_usd)){
-    var mc=el('div','card dark',null,app);
-    el('div','lbl','Всего на HeyGen - '+txt(m.total_window),mc);
-    var mr=el('div','row',null,mc);mr.style.cssText='align-items:baseline;gap:14px;margin-top:6px';
-    el('div','mid','$'+num(m.total_usd,2),mr);
-    el('div','muted',isNum(m.total_rub)?'≈ '+num(m.total_rub)+' ₽':'',mr);
-    if(isNum(m.total_credits_all_time))el('div','muted',num(m.total_credits_all_time)+' кредитов по журналу кабинета',mc).style.marginTop='4px';
-    el('div','note muted','Сумма в $ - со слов Кати, кредиты - из журнала кабинета',mc);
-  }
-  var h=el('h2',null,'Куда ',app);h.appendChild(el('em',null,'ушли'));
-  var t=el('div','card',null,app);
-  var sp=b.spend||[];
-  if(!sp.length){el('div','empty','Расходов по рилсам пока нет',t);return}
-  var tb=el('table',null,null,t),hr=el('tr',null,null,el('thead',null,null,tb));
-  var cols=isNum(m.rub_per_credit)?['Рилс','Кредиты','₽','Дата']:['Рилс','Кредиты','Дата'];
-  cols.forEach(function(x){el('th',null,x,hr)});
-  var bd=el('tbody',null,null,tb);
-  sp.forEach(function(s){
-    var r=el('tr',null,null,bd);
-    el('td',null,txt(s.name||s.code),r);el('td',null,num(s.credits),r);
-    if(isNum(m.rub_per_credit))el('td',null,num(Math.round((s.credits||0)*m.rub_per_credit)),r);
-    el('td',null,dtm(s.at),r);
-  });
+  title('Сервисы','',''); app.lastChild.textContent='';app.lastChild.appendChild(document.createTextNode('для '));el('em',null,'@katyarta',app.lastChild);
+  el('div','card empty','Подборка использует согласованные Apify-токены. Аватарная сборка запускается только после выбора образа и принятия сценария. Автопубликация и воронки отключены',app);
 }
 
 function start(){
