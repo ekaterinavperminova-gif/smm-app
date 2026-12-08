@@ -27,22 +27,23 @@
   --ease:cubic-bezier(.2,.8,.2,1)
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400;font-size:15px;line-height:1.48;overflow-x:hidden;-webkit-text-size-adjust:100%}
-body{padding:0 16px calc(92px + env(safe-area-inset-bottom,0px));padding-top:max(12px,env(safe-area-inset-top,0px))}
-main{max-width:560px;margin:0 auto}
-.upd{font-size:11px;letter-spacing:.035em;color:var(--moss);margin:2px 0 5px}
-h1,h2,h3{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400;font-variant-numeric:lining-nums}
-h1{font-size:30px;line-height:1.12;letter-spacing:-.04em;margin:4px 0 14px}
-h1 em{font-style:normal;color:var(--accent);font-weight:500}
-h2{font-size:19px;line-height:1.2;letter-spacing:-.025em;margin:23px 0 10px}
-h3{font-size:15px;line-height:1.3;font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:10px;box-shadow:0 1px 5px rgba(87,14,28,.025)}
+html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;font-weight:300;font-size:15px;line-height:1.5;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{padding:0 18px calc(84px + env(safe-area-inset-bottom,0px));padding-top:max(14px,env(safe-area-inset-top,0px))}
+main{max-width:430px;margin:0 auto}
+.upd{font-size:11px;letter-spacing:.06em;color:var(--moss);text-transform:uppercase;margin-bottom:6px}
+h1,h2,h3,.serif,.big,.mid,.pct,.steps b,.iv,svg text{font-variant-numeric:lining-nums}
+h1,h2,h3,.serif{font-family:'Playfair Display',Georgia,serif;font-weight:400}
+h1{font-size:30px;line-height:1.15;margin:4px 0 18px}
+h1 em,h2 em,.serif em{font-style:italic;color:var(--gold)}
+h2{font-size:22px;line-height:1.2;margin:28px 0 12px}
+h3{font-size:18px;line-height:1.25;font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:none}
 .card.dark{background:var(--card);color:var(--text);border-color:var(--line)}
-.lbl{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--moss);font-weight:500}
-.big{font-size:34px;font-weight:500;line-height:1.08;letter-spacing:-.045em;color:var(--text);margin:6px 0}
-.mid{font-size:22px;font-weight:500;line-height:1.15;letter-spacing:-.035em;color:var(--text)}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--moss);font-weight:400}
+.big{font-family:'Playfair Display',Georgia,serif;font-size:54px;font-weight:400;line-height:1;color:var(--text);margin:8px 0 6px;letter-spacing:0}
+.mid{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:400;line-height:1.1;color:var(--text);letter-spacing:0}
 .row{display:flex;gap:14px;flex-wrap:wrap}
-.muted{color:var(--moss);font-size:12px}
+.muted{color:var(--moss);font-size:13px}
 .bar{height:4px;border-radius:4px;background:var(--bar);margin:10px 0 5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .32s var(--ease)}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
@@ -56,19 +57,19 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;padding:8px 0;
 .reel a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--gold);font-size:13px}.reel .tags{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px;font-size:11px;color:var(--olive)}.reel .iv{color:var(--accent);font-size:13px;font-weight:500}.reel .ver{font-size:12px;color:var(--moss);margin-top:8px;white-space:pre-line}
 table{width:100%;border-collapse:collapse;font-size:13px}th{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--moss);font-weight:500;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 .empty{color:var(--moss);text-align:center;padding:20px 10px;font-size:13px}.msg{min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}.msg h1{margin:0}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(250,244,234,.92);border-top:1px solid var(--line);display:flex;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));z-index:5;backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%)}
-nav button{flex:1;background:none;border:0;font:500 11px Inter,-apple-system,sans-serif;color:var(--moss);padding:10px 2px 8px;border-radius:8px;cursor:pointer;transition:color .18s ease}nav button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;border:0;font:400 12px Inter,system-ui,sans-serif;color:var(--moss);padding:10px 2px;border-radius:10px;letter-spacing:.02em;cursor:pointer}nav button.on{color:var(--accent);box-shadow:inset 0 -2px 0 var(--gold)}
 svg{display:block;width:100%;height:auto}.leg{display:flex;gap:16px;font-size:11px;color:var(--moss);margin-top:8px}.leg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 9px}.section-head h2{margin:0}
 .btn{border:0;border-radius:8px;padding:10px 13px;background:var(--text);color:var(--bg);font:500 12px Inter,-apple-system,sans-serif;cursor:pointer;transition:transform .12s var(--ease),background .18s ease}.btn:active{transform:scale(.98)}.btn.secondary{background:rgba(130,9,27,.09);color:var(--text)}.btn.ghost{padding:7px 9px;background:transparent;color:var(--accent)}
-.goal-card{padding:13px 14px}.goal-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.platform-tag{display:flex;align-items:center;gap:8px;font-weight:500}.platform-mark{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:rgba(201,169,110,.20);color:var(--text);font-size:9px;font-weight:600;letter-spacing:-.02em}.deadline{font-size:10px;color:var(--moss);white-space:nowrap}.goal-target{font-size:19px;font-weight:500;letter-spacing:-.035em;margin:10px 0 3px}.goal-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--moss)}.goal-actions{display:flex;justify-content:flex-end;margin-top:4px}
-.platform-tabs,.series-toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 0 8px}.platform-tab,.series-toggle{min-width:0;width:100%;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--moss);font:500 10px Inter,sans-serif;padding:8px 4px;cursor:pointer;text-align:center}.platform-tab.on{background:var(--text);border-color:var(--text);color:var(--bg)}.series-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px}.series-toggle.on{color:var(--text);border-color:var(--series-color)}.series-toggle:disabled{opacity:.42;cursor:default}.series-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--series-color)}
-.analytics-value{display:flex;align-items:baseline;gap:9px;margin:6px 0 2px}.analytics-delta{font-size:11px;color:var(--olive);font-weight:500}.strategy-note{border-left:2px solid var(--gold);padding:4px 0 4px 10px;margin:14px 2px;font-size:11px;color:var(--moss)}
-.platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.platform-summary{margin:0;padding:12px}.platform-summary-head{display:flex;align-items:center;justify-content:space-between;gap:6px}.platform-summary .platform-mark{flex:0 0 auto}.platform-summary-value{font-size:21px;font-weight:500;letter-spacing:-.04em;margin:10px 0 1px}.platform-summary a,.platform-link{font-size:10px;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(201,169,110,.65)}.chart-card{padding-bottom:12px}.chart-caption{font-size:11px;color:var(--moss);margin-top:3px}.manual-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.goal-card{padding:15px 16px}.goal-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.platform-tag{display:flex;align-items:center;gap:8px;font-weight:400}.platform-icon{width:19px;height:19px;flex:0 0 19px;color:var(--series-color,var(--accent))}.deadline{font-size:11px;color:var(--moss);white-space:nowrap}.goal-target{font-family:'Playfair Display',Georgia,serif;font-size:23px;font-weight:400;letter-spacing:0;margin:10px 0 3px}.goal-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--moss)}.goal-actions{display:flex;justify-content:flex-end;margin-top:4px}
+.platform-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 0 8px}.series-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:8px 0 12px}.platform-tab,.series-toggle{min-width:0;width:100%;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--moss);font:400 11px Inter,sans-serif;padding:9px 5px;cursor:pointer;text-align:center}.platform-tab{display:flex;align-items:center;justify-content:center;gap:6px}.platform-tab.on{background:var(--card-soft);border-color:var(--gold);color:var(--text)}.series-toggle{display:grid;grid-template-columns:19px minmax(0,1fr) 13px 28px;align-items:center;justify-items:start;gap:6px;border:0;border-radius:8px;padding:7px 2px;text-align:left;font-size:11px}.series-toggle.on{color:var(--text)}.series-toggle:disabled{opacity:.4;cursor:default}.series-line{height:2px;width:13px;border-radius:2px;background:var(--series-color)}.switch{position:relative;width:28px;height:16px;border-radius:9px;background:var(--line);transition:background .16s ease}.switch:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(87,14,28,.15);transition:transform .16s ease}.series-toggle.on .switch{background:var(--series-color)}.series-toggle.on .switch:after{transform:translateX(12px)}
+.analytics-value{display:flex;align-items:baseline;gap:9px;margin:6px 0 2px}.analytics-delta{font-size:12px;color:var(--olive);font-weight:500}.total-card{padding:18px 20px 17px}.total-value{font-size:52px;color:var(--text);margin:7px 0 2px}.total-caption{font-size:12px;color:var(--moss)}
+.platform-summary a,.platform-link{font-size:11px;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(201,169,110,.65)}.chart-card{padding-bottom:14px}.chart-caption{font-size:11px;color:var(--moss);margin-top:3px}.manual-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sheet-backdrop{position:fixed;inset:0;background:rgba(32,32,30,.25);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:12px}.sheet{width:min(100%,520px);max-height:90dvh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:17px 16px calc(17px + env(safe-area-inset-bottom,0px));box-shadow:0 12px 35px rgba(87,14,28,.13);animation:sheet-in .22s var(--ease)}@keyframes sheet-in{from{transform:translateY(10px);opacity:.8}to{transform:translateY(0);opacity:1}}.sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.field{display:grid;gap:6px;margin:11px 0;color:var(--moss);font-size:11px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:400 15px Inter,sans-serif;padding:10px 11px;min-height:44px}.field input:focus,.field select:focus{outline:2px solid rgba(130,9,27,.25);outline-offset:1px}.sheet-actions{display:flex;gap:8px;margin-top:15px}.sheet-actions .btn{flex:1}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--text);color:var(--bg);border-radius:9px;padding:11px 14px;font-size:12px;text-align:center;box-shadow:0 4px 16px rgba(87,14,28,.14)}
 .balance-card{border-color:rgba(87,14,28,.17);box-shadow:0 2px 10px rgba(87,14,28,.04)}.balance-card .big{color:var(--olive)}.archive{padding:0;overflow:hidden;border-radius:12px}.archive>summary{padding:14px;font-weight:500;list-style:none;color:var(--text);cursor:pointer}.archive>summary::-webkit-details-marker,.archive-sub>summary::-webkit-details-marker{display:none}.archive>summary:after{content:"＋";color:var(--accent);float:right}.archive[open]>summary:after{content:"−"}.archive-body{padding:0 14px 14px}.archive-body>.lbl{margin:4px 0 7px}.archive-cash{margin-top:10px;padding:12px;background:rgba(201,169,110,.11);box-shadow:none}.archive-sub{margin-top:12px;border-top:1px solid var(--line);padding-top:7px}.archive-sub>summary{font-size:11px;color:var(--olive);padding:4px 0;list-style:none;cursor:pointer}.archive-sub>summary:after{content:"＋";color:var(--gold)}.archive-sub[open]>summary:after{content:"−"}
-@media(max-width:360px){body{padding-left:12px;padding-right:12px}.card{padding:12px}.goal-card{padding:11px}.goal-target{font-size:17px}}
+@media(max-width:360px){body{padding-left:12px;padding-right:12px}.card{padding:14px}.goal-card{padding:12px}.goal-target{font-size:21px}.series-toggles{gap:2px 8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -114,6 +115,28 @@ function parseGoals(raw){try{var v=JSON.parse(raw||'[]');return Array.isArray(v)
 function loadGoals(){return Promise.all([cloudGet(GOAL_STORE.short),cloudGet(GOAL_STORE.long)]).then(function(values){GOALS.short=parseGoals(values[0]);GOALS.long=parseGoals(values[1])})}
 function saveGoals(type){var key=GOAL_STORE[type],value=JSON.stringify(GOALS[type]);return cloudSet(key,value)}
 function platformInfo(id){return PLATFORMS.find(function(p){return p[0]===id})||PLATFORMS[0]}
+function platformIcon(id,parent){
+  var icon=sv('svg',{class:'platform-icon',viewBox:'0 0 24 24','aria-hidden':'true'},parent);
+  icon.style.setProperty('--series-color',SERIES_COLORS[id]||'var(--accent)');
+  if(id==='instagram'){
+    sv('rect',{x:3,y:3,width:18,height:18,rx:5,fill:'none',stroke:'currentColor','stroke-width':1.8},icon);
+    sv('circle',{cx:12,cy:12,r:4.2,fill:'none',stroke:'currentColor','stroke-width':1.8},icon);
+    sv('circle',{cx:17.5,cy:6.7,r:1.15,fill:'currentColor'},icon);
+  }else if(id==='telegram'){
+    sv('path',{d:'M21.4 3.3 2.8 10.5c-1 .4-.9 1.8.1 2.1l4.7 1.5 1.8 6c.3.9 1.4 1.1 2 .4l3-3.5 4.6 3.3c.7.5 1.7.1 1.8-.8l2.4-14.9c.2-.9-.8-1.6-1.8-1.3ZM9.1 13.7l9.1-7.1-7.4 8.7-.4 3.1-1.3-4.1Z',fill:'currentColor'},icon);
+  }else if(id==='youtube'){
+    sv('rect',{x:2.5,y:5.2,width:19,height:13.6,rx:4,fill:'currentColor'},icon);
+    sv('path',{d:'m10 8.7 5.3 3.3-5.3 3.3Z',fill:'var(--card)'},icon);
+  }else if(id==='tiktok'){
+    sv('path',{d:'M14 3v11.1a4.2 4.2 0 1 1-3.1-4.1v3.2a1.3 1.3 0 1 0 .1.5V3h3c.3 2.8 1.8 4.4 4.4 4.8v3.1A8.3 8.3 0 0 1 14 9.2',fill:'currentColor'},icon);
+  }else if(id==='max'){
+    sv('path',{d:'M4 5.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5.5 3v-3.2A2 2 0 0 1 2 16.5v-9a2 2 0 0 1 2-2Z',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linejoin':'round'},icon);
+    sv('path',{d:'m7 14 2.5-4 2.5 4 2.5-4 2.5 4',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'},icon);
+  }else if(id==='vk'){
+    var word=sv('text',{x:12,y:16.5,'text-anchor':'middle','font-size':11,'font-weight':700,'font-family':'Arial,sans-serif',fill:'currentColor'},icon);word.textContent='vk';
+  }
+  return icon
+}
 function platformSeries(d,id){
   var a=d.analytics||{};
   var field={instagram:'ig',telegram:'tg'}[id];
@@ -133,7 +156,7 @@ function loadMeasurements(){return Promise.all(PLATFORMS.map(function(p){return 
 function goalCurrent(d,g){var latest=platformLatest(d,g.platform);if(latest&&(!g.current_at||latest.day>=g.current_at))return {value:latest.value,day:latest.day,source:'по замерам'};return isNum(g.current)?{value:g.current,day:g.current_at||null,source:'внесено вручную'}:null}
 function goalCard(type,g){
   var c=el('div','card goal-card',null,app),p=platformInfo(g.platform),cur=goalCurrent(DATA,g),target=g.target;
-  var top=el('div','goal-top',null,c),tag=el('div','platform-tag',null,top);el('span','platform-mark',p[2],tag);el('span',null,p[1],tag);el('span','deadline','до '+dt(g.deadline),top);
+  var top=el('div','goal-top',null,c),tag=el('div','platform-tag',null,top);platformIcon(p[0],tag);el('span',null,p[1],tag);el('span','deadline','до '+dt(g.deadline),top);
   el('div','goal-target','Цель '+num(target)+' подписчиков',c);
   var pct=cur&&target>0?Math.max(0,Math.min(100,cur.value/target*100)):null;
   var bar=el('div','bar',null,c),fill=el('i',null,null,bar);fill.style.width=(pct===null?0:pct)+'%';
@@ -245,10 +268,8 @@ function title(a,b,c){var h=el('h1',null,a+' ',app);el('em',null,b,h);if(c)h.app
 
 function vStrategy(d){
   title('Куда','идём');
-  el('div','muted','Цели по блогу · подписчики каждой площадки считаются отдельно',app);
   renderGoalList('short');
   renderGoalList('long');
-  el('div','strategy-note','Подписчиков разных площадок не складываем. Общую цель по уникальным обращениям добавим, когда появятся актуальные воронки.',app);
 }
 function kv(p,a,b){var r=el('div','kv',null,p);el('span',null,a,r);el('b',null,b,r)}
 
@@ -269,52 +290,51 @@ function chartAll(host,d){
   PLATFORMS.forEach(function(meta){
     if(!SERIES_VISIBLE[meta[0]])return;
     var rows=platformSeries(d,meta[0]);
-    if(rows.length<2||rows[0].value<=0)return;
-    var points=rows.map(function(r){return {day:r.day,t:Date.parse(r.day+'T00:00:00Z'),v:r.value/rows[0].value*100}}).filter(function(q){return isFinite(q.t)});
-    if(points.length>=2)lines.push({id:meta[0],name:meta[1],color:SERIES_COLORS[meta[0]],points:points});
+    var points=rows.map(function(r){return {day:r.day,t:Date.parse(r.day+'T00:00:00Z'),v:r.value}}).filter(function(q){return isFinite(q.t)&&isNum(q.v)});
+    if(points.length)lines.push({id:meta[0],name:meta[1],color:SERIES_COLORS[meta[0]],points:points});
   });
-  if(!lines.length){el('div','empty','Для линии нужны два замера одной площадки с разными датами. Внеси замер ниже, динамика появится здесь',host);return}
+  if(!lines.length){el('div','empty','Включи площадку с замерами, чтобы увидеть график',host);return}
   var all=lines.reduce(function(a,line){return a.concat(line.points)},[]);
-  var W=340,H=190,L=34,R=8,T=12,B=26;
-  var values=all.map(function(q){return q.v}),lo=Math.min.apply(null,values),hi=Math.max.apply(null,values),pad=Math.max((hi-lo)*.16,2);lo=Math.max(0,lo-pad);hi+=pad;
+  var W=340,H=205,L=38,R=10,T=14,B=29;
+  var values=all.map(function(q){return q.v}),hi=Math.max.apply(null,values)*1.1;
+  if(hi<=0)hi=1;
   var t0=Math.min.apply(null,all.map(function(q){return q.t})),t1=Math.max.apply(null,all.map(function(q){return q.t}));
-  if(t0===t1){el('div','empty','Динамика появится после замера в другой день',host);return}
-  var x=function(t){return L+(t-t0)/(t1-t0)*(W-L-R)},y=function(v){return T+(1-(v-lo)/(hi-lo))*(H-T-B)};
-  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Сравнение динамики площадок, первый замер равен ста процентам'},host);
-  [0,.5,1].forEach(function(f){var yy=T+f*(H-T-B),vv=hi-f*(hi-lo);sv('line',{x1:L,x2:W-R,y1:yy,y2:yy,stroke:'var(--line)','stroke-width':1},svg);var label=sv('text',{x:L-5,y:yy+3,fill:'var(--moss)','font-size':9,'text-anchor':'end'},svg);label.textContent=num(vv,0)+'%'});
+  var x=function(t){return t1===t0?(L+W-R)/2:L+(t-t0)/(t1-t0)*(W-L-R)},y=function(v){return T+(1-v/hi)*(H-T-B)};
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Динамика числа подписчиков по выбранным площадкам'},host);
+  [0,.5,1].forEach(function(f){var yy=T+f*(H-T-B),vv=hi*(1-f);sv('line',{x1:L,x2:W-R,y1:yy,y2:yy,stroke:'var(--line)','stroke-width':1},svg);var label=sv('text',{x:L-6,y:yy+3,fill:'var(--moss)','font-size':9,'text-anchor':'end'},svg);label.textContent=num(vv,0)});
   lines.forEach(function(line){
-    sv('polyline',{points:line.points.map(function(q){return x(q.t).toFixed(1)+','+y(q.v).toFixed(1)}).join(' '),fill:'none',stroke:line.color,'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
-    line.points.forEach(function(q){sv('circle',{cx:x(q.t),cy:y(q.v),r:3,fill:'var(--card)',stroke:line.color,'stroke-width':1.8},svg)});
+    if(line.points.length>1)sv('polyline',{points:line.points.map(function(q){return x(q.t).toFixed(1)+','+y(q.v).toFixed(1)}).join(' '),fill:'none',stroke:line.color,'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+    line.points.forEach(function(q){sv('circle',{cx:x(q.t),cy:y(q.v),r:3.5,fill:'var(--card)',stroke:line.color,'stroke-width':2},svg)});
   });
-  [new Date(t0).toISOString().slice(0,10),new Date(t1).toISOString().slice(0,10)].forEach(function(day,i){var tx=sv('text',{x:i?W-R:L,y:H-5,fill:'var(--moss)','font-size':9,'text-anchor':i?'end':'start'},svg);tx.textContent=dt(day)});
+  var dateLabels=t0===t1?[new Date(t0).toISOString().slice(0,10)]:[new Date(t0).toISOString().slice(0,10),new Date(t1).toISOString().slice(0,10)];
+  dateLabels.forEach(function(day,i){var tx=sv('text',{x:t0===t1?(L+W-R)/2:(i?W-R:L),y:H-5,fill:'var(--moss)','font-size':10,'text-anchor':t0===t1?'middle':(i?'end':'start')},svg);tx.textContent=dt(day)});
+  if(!lines.some(function(line){return line.points.length>1}))el('div','chart-caption','Точки показывают текущие замеры. Линии роста появятся после следующих замеров',host);
+}
+function followerTotal(d){
+  var known=[],total=0;
+  PLATFORMS.forEach(function(p){var latest=platformLatest(d,p[0]);if(latest&&isNum(latest.value)){known.push(p);total+=latest.value}});
+  return {value:total,known:known,missing:PLATFORMS.filter(function(p){return !known.some(function(k){return k[0]===p[0]})})}
 }
 function vAnalytics(d){
   el('h1',null,'Аналитика',app);
   var a=d.analytics||{},links=a.links||{};
-  var head=el('div','section-head',null,app);el('h2',null,'Сводка по площадкам',head);
-  el('div','muted','Подписчики показаны отдельно: аудитории могут пересекаться',app);
-  var grid=el('div','platform-grid',null,app);
+  var total=followerTotal(d),graph=el('div','card total-card chart-card',null,app);
+  el('div','lbl','Всего подписчиков',graph);
+  el('div','big total-value',total.known.length?num(total.value):'—',graph);
+  el('div','total-caption',total.known.length?'Сумма по '+total.known.length+' '+plural(total.known.length,['площадке','площадкам','площадкам'])+' с внесёнными данными':'Числа подписчиков пока не внесены',graph);
+  var chartHead=el('div','section-head',null,graph);el('h2',null,'Как растём',chartHead);
+  var toggles=el('div','series-toggles',null,graph);
   PLATFORMS.forEach(function(p){
-    var rows=platformSeries(d,p[0]),latest=rows.length?rows[rows.length-1]:null;
-    var c=el('div','card platform-summary',null,grid),top=el('div','platform-summary-head',null,c);
-    var tag=el('div','platform-tag',null,top),mark=el('span','platform-mark',p[2],tag);mark.style.backgroundColor=SERIES_COLORS[p[0]]+'20';mark.style.color=SERIES_COLORS[p[0]];
-    el('span',null,p[1],tag);
-    el('div','platform-summary-value',latest?num(latest.value):'—',c);
-    el('div','muted',latest?'Замер '+dt(latest.day)+(latest.source?' · '+latest.source:''):'Число пока не внесено',c);
-    if(links[p[0]]){var link=el('a',null,'Открыть площадку',c);link.href=links[p[0]];link.target='_blank';link.rel='noopener noreferrer';link.addEventListener('click',function(e){openLink(links[p[0]],e)})}
-  });
-  var chartHead=el('div','section-head',null,app);el('h2',null,'Динамика всех площадок',chartHead);
-  el('div','muted','Индекс роста: первый замер каждой площадки = 100. Общего числа подписчиков нет',app);
-  var graph=el('div','card chart-card',null,app),toggles=el('div','series-toggles',null,graph);
-  PLATFORMS.forEach(function(p){
-    var b=el('button','series-toggle'+(SERIES_VISIBLE[p[0]]?' on':''),null,toggles);b.type='button';b.style.setProperty('--series-color',SERIES_COLORS[p[0]]);b.setAttribute('aria-pressed',SERIES_VISIBLE[p[0]]?'true':'false');
-    var dot=el('span','series-dot',null,b);dot.setAttribute('aria-hidden','true');el('span',null,p[1],b);
+    var hasData=platformSeries(d,p[0]).length>0,on=!!SERIES_VISIBLE[p[0]]&&hasData;
+    var b=el('button','series-toggle'+(on?' on':''),null,toggles);b.type='button';b.style.setProperty('--series-color',SERIES_COLORS[p[0]]);b.setAttribute('aria-pressed',on?'true':'false');b.disabled=!hasData;b.setAttribute('aria-label',p[1]+(hasData?' · показать на графике':' · нет замеров'));
+    platformIcon(p[0],b);el('span',null,p[1],b);var stripe=el('span','series-line',null,b);stripe.setAttribute('aria-hidden','true');var sw=el('span','switch',null,b);sw.setAttribute('aria-hidden','true');
     b.addEventListener('click',function(){SERIES_VISIBLE[p[0]]=!SERIES_VISIBLE[p[0]];render()});
   });
   var graphHost=el('div',null,null,graph);chartAll(graphHost,d);
-  var detailHead=el('div','section-head',null,app);el('h2',null,'Детали площадки',detailHead);
+  if(total.missing.length)el('div','muted','Для полной суммы нужны числа по '+total.missing.map(function(p){return p[1]}).join(', ')+'.',graph);
+  var detailHead=el('div','section-head',null,app);el('h2',null,'По площадкам',detailHead);
   var tabs=el('div','platform-tabs',null,app);
-  PLATFORMS.forEach(function(p){var b=el('button','platform-tab'+(ANALYTICS_PLATFORM===p[0]?' on':''),p[1],tabs);b.type='button';b.addEventListener('click',function(){ANALYTICS_PLATFORM=p[0];render()})});
+  PLATFORMS.forEach(function(p){var selected=ANALYTICS_PLATFORM===p[0],b=el('button','platform-tab'+(selected?' on':''),null,tabs);b.type='button';b.setAttribute('aria-pressed',selected?'true':'false');platformIcon(p[0],b);el('span',null,p[1],b);b.addEventListener('click',function(){ANALYTICS_PLATFORM=p[0];render()})});
   var p=platformInfo(ANALYTICS_PLATFORM),series=platformSeries(d,p[0]),latest=series.length?series[series.length-1]:null,card=el('div','card chart-card',null,app);
   el('div','lbl','Подписчики · '+p[1],card);
   var value=el('div','analytics-value',null,card);el('div','big',latest?num(latest.value):'—',value);
