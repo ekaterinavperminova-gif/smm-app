@@ -145,8 +145,9 @@ function platformSeries(d,id){
   var source=(a.platforms&&Array.isArray(a.platforms[id]))?a.platforms[id]:
     (field?(a.followers||[]).filter(function(r){return isNum(r[field])}).map(function(r){return {day:r.day,value:r[field]}}):[]);
   var byDay={};
-  source.forEach(function(r){if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&isNum(r.value))byDay[r.day]=r});
-  (MEASUREMENTS[id]||[]).forEach(function(r){if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&isNum(r.value))byDay[r.day]=r});
+  function add(r){if(!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.day)||!isNum(r.value))return;var old=byDay[r.day],nextAt=Date.parse(r.at||'')||0,oldAt=Date.parse(old&&old.at||'')||0;if(!old||nextAt>=oldAt)byDay[r.day]=r}
+  source.forEach(add);
+  (MEASUREMENTS[id]||[]).forEach(add);
   return Object.keys(byDay).sort().map(function(day){return byDay[day]})
 }
 function platformLatest(d,id){var s=platformSeries(d,id);return s.length?s[s.length-1]:null}
@@ -292,10 +293,25 @@ function render(){
 }
 function title(a,b,c){var h=el('h1',null,a+' ',app);el('em',null,b,h);if(c)h.appendChild(document.createTextNode(' '+c))}
 
+function measurementApprox(m){return !!(m&&/округл|rounded/i.test(m.source||''))}
+function measurementDisplay(m){return (measurementApprox(m)?'≈':'')+num(m.value)}
+function totalDisplay(total){var approx=total.known.some(function(x){return measurementApprox(x.measurement)});return (approx?'≈':'')+num(total.value)}
+function strategyGoalCard(label,target,deadline,progressTarget,progressLabel,d){
+  var total=followerTotal(d),c=el('div','card goal-card',null,app),top=el('div','goal-top',null,c);
+  el('div','lbl',label,top);el('span','deadline','до '+dt(deadline),top);
+  el('div','goal-target',target,c);
+  var pct=total.known.length?Math.max(0,Math.min(100,total.value/progressTarget*100)):0;
+  var bar=el('div','bar',null,c),fill=el('i',null,null,bar);fill.style.width=pct+'%';
+  var meta=el('div','goal-meta',null,c);
+  el('span',null,total.known.length?measurementDisplay({value:total.value,source:total.known.some(function(x){return measurementApprox(x.measurement)})?'округлённый счётчик':''})+' по аккаунтам':'Нет замеров',meta);
+  el('span',null,total.known.length?num(pct,0)+'% '+progressLabel:'—',meta);
+  el('div','muted',total.known.length+' из '+total.total+' площадок с замером',c);
+}
 function vStrategy(d){
   title('Куда','идём');
-  renderGoalList('short');
-  renderGoalList('long');
+  strategyGoalCard('Краткосрочная цель','10-30 тыс. подписчиков совокупно','2027-12-31',10000,'к нижней границе',d);
+  strategyGoalCard('Долгосрочная цель','1 млн+ подписчиков','2034-12-31',1000000,'к 1 млн',d);
+  el('div','muted','Сумма подписчиков аккаунтов; аудитории площадок могут пересекаться',app);
 }
 function kv(p,a,b){var r=el('div','kv',null,p);el('span',null,a,r);el('b',null,b,r)}
 
@@ -344,15 +360,16 @@ function vAnalytics(d){
   var a=d.analytics||{},links=a.links||{};
   var total=followerTotal(d),graph=el('div','card total-card chart-card',null,app);
   el('div','lbl','Всего подписчиков',graph);
-  el('div','big total-value',total.known.length?num(total.value):'—',graph);
-  el('div','total-caption',total.known.length?'Сумма последних замеров · '+total.known.length+' из '+PLATFORMS.length+' аккаунтов · аудитории могут пересекаться':'Числа подписчиков пока не внесены',graph);
+  el('div','big total-value',total.known.length?totalDisplay(total):'—',graph);
+  var roundedNote=total.known.some(function(x){return measurementApprox(x.measurement)});
+  el('div','total-caption',total.known.length?'Сумма последних замеров · '+total.known.length+' из '+PLATFORMS.length+' аккаунтов'+(roundedNote?' · YouTube показывает округлённые 1,59 тыс.':'')+' · аудитории могут пересекаться':'Числа подписчиков пока не внесены',graph);
   var chartHead=el('div','section-head',null,graph);el('h2',null,'Как растём',chartHead);
   var toggles=el('div','series-toggles',null,graph);
   PLATFORMS.forEach(function(p){
     var hasData=platformSeries(d,p[0]).length>0,on=!!SERIES_VISIBLE[p[0]]&&hasData;
     var latest=platformLatest(d,p[0]);
-    var b=el('button','series-toggle'+(on?' on':''),null,toggles);b.type='button';b.style.setProperty('--series-color',SERIES_COLORS[p[0]]);b.setAttribute('aria-pressed',on?'true':'false');b.disabled=!hasData;b.setAttribute('aria-label',p[1]+(hasData?' · '+num(latest.value)+' · показать на графике':' · нет замеров'));
-    platformIcon(p[0],b);el('span',null,p[1],b);el('span','series-value',latest?num(latest.value):'—',b);var stripe=el('span','series-line',null,b);stripe.setAttribute('aria-hidden','true');var sw=el('span','switch',null,b);sw.setAttribute('aria-hidden','true');
+    var b=el('button','series-toggle'+(on?' on':''),null,toggles);b.type='button';b.style.setProperty('--series-color',SERIES_COLORS[p[0]]);b.setAttribute('aria-pressed',on?'true':'false');b.disabled=!hasData;b.setAttribute('aria-label',p[1]+(hasData?' · '+measurementDisplay(latest)+' · показать на графике':' · нет замеров'));
+    platformIcon(p[0],b);el('span',null,p[1],b);el('span','series-value',latest?measurementDisplay(latest):'—',b);var stripe=el('span','series-line',null,b);stripe.setAttribute('aria-hidden','true');var sw=el('span','switch',null,b);sw.setAttribute('aria-hidden','true');
     b.addEventListener('click',function(){SERIES_VISIBLE[p[0]]=!SERIES_VISIBLE[p[0]];render()});
   });
   var graphHost=el('div',null,null,graph);chartAll(graphHost,d);
@@ -362,8 +379,8 @@ function vAnalytics(d){
   PLATFORMS.forEach(function(p){var selected=ANALYTICS_PLATFORM===p[0],b=el('button','platform-tab'+(selected?' on':''),null,tabs);b.type='button';b.setAttribute('aria-pressed',selected?'true':'false');platformIcon(p[0],b);el('span',null,p[1],b);b.addEventListener('click',function(){ANALYTICS_PLATFORM=p[0];render()})});
   var p=platformInfo(ANALYTICS_PLATFORM),series=platformSeries(d,p[0]),latest=series.length?series[series.length-1]:null,card=el('div','card chart-card',null,app);
   el('div','lbl','Подписчики · '+p[1],card);
-  var value=el('div','analytics-value',null,card);el('div','big',latest?num(latest.value):'—',value);
-  if(series.length>1){var delta=series[series.length-1].value-series[series.length-2].value;el('span','analytics-delta',(delta>0?'+':'')+num(delta)+' за период',value)}
+  var value=el('div','analytics-value',null,card);el('div','big',latest?measurementDisplay(latest):'—',value);
+  if(series.length>1&&!measurementApprox(series[series.length-1])&&!measurementApprox(series[series.length-2])){var delta=series[series.length-1].value-series[series.length-2].value;el('span','analytics-delta',(delta>0?'+':'')+num(delta)+' за период',value)}
   el('div','muted',latest?'Источник: '+(latest.source||p[1])+' · замер '+dt(latest.day):(p[0]==='instagram'||p[0]==='telegram'?'Ожидается первый замер':'Источник не подключён'),card);
   var chartHost=el('div',null,null,card);chartHost.style.marginTop='9px';chart(chartHost,series,p[1]);
   var actions=el('div','manual-actions',null,card),add=el('button','btn secondary','Добавить замер',actions);add.type='button';add.addEventListener('click',function(){measurementSheet(p[0])});
