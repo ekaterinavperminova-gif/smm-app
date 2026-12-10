@@ -56,6 +56,7 @@ ul.lev{list-style:none}ul.lev li{padding:10px 0 10px 22px;border-top:1px solid v
 .pct{font-size:22px;font-weight:500;color:var(--accent)}
 details summary{cursor:pointer;color:var(--accent);font-size:13px;padding:8px 0;list-style:none}details summary::-webkit-details-marker{display:none}details summary:after{content:" +";color:var(--gold)}details[open] summary:after{content:" −"}
 .grp{font-size:15px;font-weight:500;margin:19px 0 8px}.grp span{font-size:11px;color:var(--moss);margin-left:6px}
+.tracking-card{border-color:rgba(111,115,88,.28);padding:15px 17px}.tracking-card .lbl{margin-bottom:5px}.tracking-card p{font-size:12px;line-height:1.5;color:var(--moss);margin:3px 0}.publication-metrics{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.publication-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--moss)}.publication-head b{font-weight:500;color:var(--text)}.publication-link{font-size:11px;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(201,169,110,.65)}.checkpoint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.checkpoint{padding:10px 11px;background:var(--card-soft);border-radius:11px;min-width:0}.checkpoint-title{font-size:11px;color:var(--accent);font-weight:500}.checkpoint-at{font-size:10px;color:var(--moss);margin-top:2px}.checkpoint-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;margin-top:8px}.checkpoint-value{font-size:10px;color:var(--moss)}.checkpoint-value b{display:block;color:var(--text);font-size:13px;font-weight:500;margin-top:1px}.checkpoint-empty{font-size:11px;color:var(--moss);line-height:1.45;margin-top:7px}
 .reel a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--gold);font-size:13px}.reel .tags{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px;font-size:11px;color:var(--olive)}.reel .iv{color:var(--accent);font-size:13px;font-weight:500}.reel .ver{font-size:12px;color:var(--moss);margin-top:8px;white-space:pre-line}
 table{width:100%;border-collapse:collapse;font-size:13px}th{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--moss);font-weight:500;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 .empty{color:var(--moss);text-align:center;padding:20px 10px;font-size:13px}.msg{min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}.msg h1{margin:0}
@@ -501,6 +502,30 @@ var GROUPS=[['выбрано','Выбрано'],['план готов','Сцен
 function openLink(u,e){
   if(tg&&tg.openLink){e.preventDefault();try{tg.openLink(u)}catch(x){window.open(u,'_blank')}}
 }
+function publicationMetrics(parent,pub,tracking){
+  var box=el('div','publication-metrics',null,parent),head=el('div','publication-head',null,box);
+  el('b',null,'Результат публикации',head);
+  el('span',null,'выложен '+dtm(pub.published_at),head);
+  if(pub.url&&/^https?:\/\//.test(pub.url)){var link=el('a','publication-link','открыть Reel',head);link.href=pub.url;link.target='_blank';link.rel='noopener noreferrer';link.addEventListener('click',function(e){openLink(pub.url,e)})}
+  var snapshots=pub.snapshots||[],grid=el('div','checkpoint-grid',null,box);
+  [['48h','48 часов'],['7d','7 дней']].forEach(function(def){
+    var snap=snapshots.find(function(x){return x.checkpoint===def[0]}),card=el('div','checkpoint',null,grid);
+    el('div','checkpoint-title',def[1],card);
+    if(snap){
+      el('div','checkpoint-at','срез '+dtm(snap.captured_at),card);
+      var values=el('div','checkpoint-values',null,card);
+      [['views','Просмотры'],['reach','Охват'],['likes','Лайки'],['comments','Комментарии'],['saves','Сохранения'],['shares','Репосты']].forEach(function(pair){
+        if(!isNum(snap[pair[0]]))return;
+        var cell=el('div','checkpoint-value',pair[1],values);el('b',null,num(snap[pair[0]]),cell);
+      });
+    }else{
+      var message=tracking.status==='not_connected'
+        ?'Автоматическая статистика появится после подключения Instagram Insights. Ссылку и цифры присылать не нужно.'
+        :'Контрольный срез ещё не получен. Бот повторит проверку автоматически.';
+      el('div','checkpoint-empty',message,card);
+    }
+  });
+}
 function reel(p,r){
   var c=el('div','card reel',null,p);
   var top=el('div','row',null,c);top.style.justifyContent='space-between';top.style.gap='10px';
@@ -510,9 +535,21 @@ function reel(p,r){
   el('span',null,'источник: '+txt(r.source),t);
   if(r.url&&/^https?:\/\//.test(r.url)){var a=el('a',null,'открыть рилс',c);a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',function(e){openLink(r.url,e)})}
   if(r.verdict){var v=String(r.verdict),m=/Вердикт:\s*([^\n]*)/.exec(v);el('div','ver',m?m[1]:v,c)}
+  if(r.publication)publicationMetrics(c,r.publication,DATA.content_tracking||{});
 }
 function vContent(d){
   title('Контент','',''); app.lastChild.textContent='';app.lastChild.appendChild(document.createTextNode('Что в '));el('em',null,'работе',app.lastChild);
+  var tracking=d.content_tracking||{},track=el('div','card tracking-card',null,app);el('div','lbl','Статистика своих Reels',track);
+  if(tracking.status==='connected'){
+    el('p',null,'Бот сам находит публикации @katyarta и сохраняет срезы за 48 часов и 7 дней. Свои ссылки и цифры присылать не нужно.',track);
+    if(tracking.last_success)el('div','checkpoint-at','последняя успешная проверка '+dtm(tracking.last_success),track);
+  }else if(tracking.status==='error'){
+    el('p',null,'Последняя автоматическая проверка Instagram завершилась ошибкой. Бот попробует снова при следующем обновлении. Свои ссылки и цифры присылать не нужно.',track);
+  }else if(tracking.status==='pending'){
+    el('p',null,'Официальный доступ сохранён, ждём первый успешный сбор Instagram Insights. Свои ссылки и цифры присылать не нужно.',track);
+  }else{
+    el('p',null,'Автоматический сбор включится после подключения официального Instagram Insights. Свои ссылки и цифры присылать не нужно.',track);
+  }
   var all=d.content||[];
   var active=all.filter(function(r){return r.status!=='показано'});
   if(!active.length)el('div','card empty','Пока пусто: выбери идею кнопкой Беру в боте',app);
