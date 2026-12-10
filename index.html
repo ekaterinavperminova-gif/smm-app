@@ -87,7 +87,7 @@ try{if(tg){tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#F2E8D
 var app=document.getElementById('app'),nav=document.getElementById('nav');
 var NS='http://www.w3.org/2000/svg';
 var TABS=[['content','Контент','play'],['analytics','Аналитика','chart'],['strategy','Стратегия','target'],['budget','Бюджет','wallet']];
-var DATA=null,TAB='strategy',GOALS={short:[],long:[]},MEASUREMENTS={},ANALYTICS_PLATFORM='instagram';
+var DATA=null,TAB='content',GOALS={short:[],long:[]},MEASUREMENTS={},ANALYTICS_PLATFORM='instagram';
 var SERIES_VISIBLE={instagram:true,telegram:true,youtube:true,tiktok:true,max:true,vk:true};
 var SERIES_COLORS={instagram:'#82091B',telegram:'#6F7358',youtube:'#570E1C',tiktok:'#20201E',max:'#C9A96E',vk:'#8A3542'};
 var MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
@@ -358,6 +358,57 @@ function chartAll(host,d){
 function followerTotal(d){
   return sumPlatforms(d)
 }
+function shiftDay(day,delta){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(day||'');if(!m)return null;
+  var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+delta));return d.toISOString().slice(0,10)
+}
+function mondayOf(day){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(day||'');if(!m)return null;
+  var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3])),weekday=d.getUTCDay()||7;
+  d.setUTCDate(d.getUTCDate()-weekday+1);return d.toISOString().slice(0,10)
+}
+function weeklyAutoSeries(d,id,source){
+  var a=d.analytics||{},rows=a.platforms&&Array.isArray(a.platforms[id])?a.platforms[id]:[];
+  return rows.filter(function(r){return r.source===source})
+}
+function weeklyReview(d){
+  var reportDay=String(d.updated||'').slice(0,10),monday=mondayOf(reportDay);if(!monday)return;
+  var previousMonday=shiftDay(monday,-7),pairs=[],sources={instagram:'Instagram',telegram:'Telegram'};
+  Object.keys(sources).forEach(function(id){
+    var p=platformInfo(id),s=weeklyAutoSeries(d,id,sources[id]);
+    var before=s.find(function(r){return r.day===previousMonday}),current=s.find(function(r){return r.day===monday});
+    if(before&&current)pairs.push({platform:id,name:p[1],from:before,to:current,delta:current.value-before.value})
+  });
+  var card=el('div','card',null,app);el('div','lbl','Еженедельный разбор',card);
+  if(pairs.length){
+    var total=pairs.reduce(function(n,x){return n+x.delta},0),sign=total>0?'+':'';
+    el('h3',null,'Прошлая неделя',card).style.marginTop='5px';
+    el('div','muted',dt(previousMonday)+' → '+dt(monday),card);
+    el('div','analytics-value',null,card).appendChild(document.createTextNode(sign+num(total)+' подписчиков по '+pairs.length+' '+plural(pairs.length,['площадке','площадкам','площадкам'])));
+    pairs.forEach(function(x){var row=el('div','kv',null,card);platformIcon(x.platform,row);row.style.alignItems='center';row.style.justifyContent='flex-start';row.style.gap='8px';el('span',null,x.name,row);el('b',null,(x.delta>0?'+':'')+num(x.delta),row).style.marginLeft='auto'});
+    el('div','lbl','Старт текущей недели',card).style.marginTop='12px';
+    pairs.forEach(function(x){var row=el('div','kv',null,card);platformIcon(x.platform,row);row.style.alignItems='center';row.style.justifyContent='flex-start';row.style.gap='8px';el('span',null,x.name,row);el('b',null,num(x.to.value),row).style.marginLeft='auto'});
+    el('div','note','База зафиксирована '+dt(monday)+'. Следующий замер запланирован на понедельник, '+dt(shiftDay(monday,7))+'.',card);
+    el('div','growth-note','Причину изменения не приписываю отдельным роликам: их просмотры и реакции пока не связаны с карточками опубликованного контента.',card);
+  }else{
+    var days=[];Object.keys(sources).forEach(function(id){weeklyAutoSeries(d,id,sources[id]).forEach(function(r){days.push(r.day)})});
+    var first=days.length?days.sort()[0]:null;
+    var current=[];Object.keys(sources).forEach(function(id){
+      var p=platformInfo(id),row=weeklyAutoSeries(d,id,sources[id]).find(function(r){return r.day===monday});
+      if(row)current.push({platform:id,name:p[1],value:row.value})
+    });
+    el('h3',null,current.length?'Текущая неделя':'Сравнение ещё не сформировано',card).style.marginTop='5px';
+    if(current.length){
+      el('div','muted','База понедельника · '+dt(monday),card);
+      current.forEach(function(x){var row=el('div','kv',null,card);platformIcon(x.platform,row);row.style.alignItems='center';row.style.justifyContent='flex-start';row.style.gap='8px';el('span',null,x.name,row);el('b',null,num(x.value),row).style.marginLeft='auto'});
+      el('div','note','Сравнение с прошлой неделей появится после следующего понедельничного замера.',card);
+    }else{
+      el('div','muted',first?'История начинается '+dt(first)+'. Понедельничный срез этой недели не найден, поэтому прирост не рассчитываю.':'Понедельничный срез ещё не найден, поэтому прирост не рассчитываю.',card);
+    }
+  }
+  el('div','note','Этот еженедельный разбор строится по автоматическим замерам Instagram и Telegram. Для YouTube, TikTok, VK и MAX регулярный источник пока не подключён.',card);
+  el('div','growth-note','Результат каждого опубликованного ролика относится к его карточке во вкладке «Контент». Здесь остаются аудитория и её недельная динамика.',card);
+}
 function vAnalytics(d){
   el('h1',null,'Аналитика',app);
   var a=d.analytics||{},links=a.links||{};
@@ -374,7 +425,8 @@ function vAnalytics(d){
     b.addEventListener('click',function(){SERIES_VISIBLE[p[0]]=!SERIES_VISIBLE[p[0]];render()});
   });
   var graphHost=el('div',null,null,graph);chartAll(graphHost,d);
-  if(total.missing.length)el('div','muted','Без замера: '+total.missing.map(function(p){return p[1]}).join(', ')+'. Выбери площадку ниже и добавь её число.',graph);
+  weeklyReview(d);
+  if(total.missing.length)el('div','muted','Нет автоматического замера: '+total.missing.map(function(p){return p[1]}).join(', ')+'. Источники для этих площадок ожидают подключения.',graph);
   var detailHead=el('div','section-head',null,app);el('h2',null,'По площадкам',detailHead);
   var tabs=el('div','platform-tabs',null,app);
   PLATFORMS.forEach(function(p){var selected=ANALYTICS_PLATFORM===p[0],b=el('button','platform-tab'+(selected?' on':''),null,tabs);b.type='button';b.setAttribute('aria-pressed',selected?'true':'false');platformIcon(p[0],b);el('span',null,p[1],b);b.addEventListener('click',function(){ANALYTICS_PLATFORM=p[0];render()})});
@@ -384,7 +436,7 @@ function vAnalytics(d){
   if(series.length>1){var delta=series[series.length-1].value-series[series.length-2].value;el('span','analytics-delta',(delta>0?'+':'')+num(delta)+' за период',value)}
   el('div','muted',latest?'Источник: '+(p[0]==='youtube'?p[1]:(latest.source||p[1]))+' · замер '+dt(latest.day):(p[0]==='instagram'||p[0]==='telegram'?'Ожидается первый замер':'Источник не подключён'),card);
   var chartHost=el('div',null,null,card);chartHost.style.marginTop='9px';chart(chartHost,series,p[1]);
-  var actions=el('div','manual-actions',null,card),add=el('button','btn secondary','Добавить замер',actions);add.type='button';add.addEventListener('click',function(){measurementSheet(p[0])});
+  var actions=el('div','manual-actions',null,card);
   if(links[p[0]]){var open=el('a','btn ghost','Открыть '+p[1],actions);open.href=links[p[0]];open.target='_blank';open.rel='noopener noreferrer';open.addEventListener('click',function(e){openLink(links[p[0]],e)})}
   var h=el('div','section-head',null,app);el('h2',null,'Воронки',h);
   var fs=a.funnels||[];
