@@ -528,8 +528,14 @@ function publicationMetrics(parent,pub,tracking){
   });
 }
 function sendContentAction(action,code){
-  if(!tg||typeof tg.sendData!=='function'){toast('Открой приложение из чата с ботом, чтобы изменить статус');return false}
-  try{tg.sendData(JSON.stringify({action:action,code:code}));return true}catch(e){toast('Не получилось отправить действие боту');return false}
+  var command=action==='mark_published'?'done':'retry';
+  var url='https://t.me/SMM_arta_bot?start='+command+'_'+encodeURIComponent(code);
+  try{
+    if(tg&&typeof tg.openTelegramLink==='function')tg.openTelegramLink(url);
+    else if(tg&&typeof tg.openLink==='function')tg.openLink(url);
+    else window.location.href=url;
+    return true
+  }catch(e){toast('Не получилось открыть бота');return false}
 }
 function scenarioSheet(r){
   var back=el('div','sheet-backdrop',null,document.body);back.setAttribute('role','presentation');
