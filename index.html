@@ -58,6 +58,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;padding:8px 0;
 .grp{font-size:15px;font-weight:500;margin:19px 0 8px}.grp span{font-size:11px;color:var(--moss);margin-left:6px}
 .tracking-card{border-color:rgba(111,115,88,.28);padding:15px 17px}.tracking-card .lbl{margin-bottom:5px}.tracking-card p{font-size:12px;line-height:1.5;color:var(--moss);margin:3px 0}.publication-metrics{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.publication-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--moss)}.publication-head b{font-weight:500;color:var(--text)}.publication-link{font-size:11px;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(201,169,110,.65)}.checkpoint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.checkpoint{padding:10px 11px;background:var(--card-soft);border-radius:11px;min-width:0}.checkpoint-title{font-size:11px;color:var(--accent);font-weight:500}.checkpoint-at{font-size:10px;color:var(--moss);margin-top:2px}.checkpoint-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;margin-top:8px}.checkpoint-value{font-size:10px;color:var(--moss)}.checkpoint-value b{display:block;color:var(--text);font-size:13px;font-weight:500;margin-top:1px}.checkpoint-empty{font-size:11px;color:var(--moss);line-height:1.45;margin-top:7px}
 .reel a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--gold);font-size:13px}.reel .tags{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px;font-size:11px;color:var(--olive)}.reel .iv{color:var(--accent);font-size:13px;font-weight:500}.reel .ver{font-size:12px;color:var(--moss);margin-top:8px;white-space:pre-line}
+.reel-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}.reel-actions .btn{min-height:40px}.btn.reel-action{background:var(--accent);color:var(--bg)}.btn.reel-open{padding-left:0;background:transparent;color:var(--olive)}.reel-done{font-size:11px;color:var(--olive);font-weight:500}.scenario-text{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.6 Inter,system-ui,sans-serif;color:var(--text)}.scenario-missing{margin-top:10px;color:var(--moss);font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:13px}th{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--moss);font-weight:500;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 .empty{color:var(--moss);text-align:center;padding:20px 10px;font-size:13px}.msg{min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}.msg h1{margin:0}
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:430px;margin:0 auto;background:rgba(250,244,234,.96);border:1px solid rgba(184,169,149,.5);border-radius:19px;display:flex;padding:6px;z-index:5;box-shadow:0 8px 26px rgba(87,14,28,.09);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -498,7 +499,7 @@ function funnel(p,f){
   el('div','muted','на '+dtm(f.as_of),c).style.marginTop='8px';
 }
 
-var GROUPS=[['выбрано','Выбрано'],['план готов','Сценарий готов'],['ждёт съёмки','Ждёт съёмки'],['ждёт кредитов','Ждёт кредитов HeyGen'],['ждёт сборки','Ждёт монтажа'],['собирается','На монтаже'],['в работе','В работе'],['готово','Готово'],['опубликовано','Опубликовано']];
+var GROUPS=[['выбрано','Выбрано'],['сценарий в очереди','Сценарий в очереди'],['генерирует сценарий','Пишу сценарий'],['ошибка сценария','Ошибка сценария'],['план готов','Сценарий готов'],['ждёт съёмки','Ждёт съёмки'],['ждёт кредитов','Ждёт кредитов HeyGen'],['ждёт сборки','Ждёт монтажа'],['собирается','На монтаже'],['в работе','В работе'],['готово','Готово'],['опубликовано','Опубликовано']];
 function openLink(u,e){
   if(tg&&tg.openLink){e.preventDefault();try{tg.openLink(u)}catch(x){window.open(u,'_blank')}}
 }
@@ -526,6 +527,22 @@ function publicationMetrics(parent,pub,tracking){
     }
   });
 }
+function sendContentAction(action,code){
+  if(!tg||typeof tg.sendData!=='function'){toast('Открой приложение из чата с ботом, чтобы изменить статус');return false}
+  try{tg.sendData(JSON.stringify({action:action,code:code}));return true}catch(e){toast('Не получилось отправить действие боту');return false}
+}
+function scenarioSheet(r){
+  var back=el('div','sheet-backdrop',null,document.body);back.setAttribute('role','presentation');
+  var panel=el('section','sheet',null,back);panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','scenario-title');
+  var top=el('div','sheet-top',null,panel);el('h2',null,'Сценарий рилса',top).id='scenario-title';
+  var close=el('button','btn ghost','Закрыть',top);close.type='button';
+  el('div','muted','@'+txt(r.author).replace(/^@/,'')+' · '+txt(r.status),panel);
+  if(r.scenario)el('pre','scenario-text',r.scenario,panel);
+  else el('div','scenario-missing','Текст сценария ещё не попал в данные приложения. Если карточка зависла на подготовке, обнови приложение позже.',panel);
+  function closeSheet(){back.remove();document.removeEventListener('keydown',onKey)}
+  function onKey(e){if(e.key==='Escape')closeSheet()}
+  close.addEventListener('click',closeSheet);back.addEventListener('click',function(e){if(e.target===back)closeSheet()});document.addEventListener('keydown',onKey);
+}
 function reel(p,r){
   var c=el('div','card reel',null,p);
   var top=el('div','row',null,c);top.style.justifyContent='space-between';top.style.gap='10px';
@@ -536,19 +553,31 @@ function reel(p,r){
   if(r.url&&/^https?:\/\//.test(r.url)){var a=el('a',null,'открыть рилс',c);a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',function(e){openLink(r.url,e)})}
   if(r.verdict){var v=String(r.verdict),m=/Вердикт:\s*([^\n]*)/.exec(v);el('div','ver',m?m[1]:v,c)}
   if(r.publication)publicationMetrics(c,r.publication,DATA.content_tracking||{});
+  if(r.status!=='показано'){
+    var actions=el('div','reel-actions',null,c);
+    var canOpen=!!r.scenario||['план готов','ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово','опубликовано'].indexOf(r.status)>=0;
+    if(canOpen){var open=el('button','btn reel-open','Открыть сценарий',actions);open.type='button';open.addEventListener('click',function(){scenarioSheet(r)})}
+    else el('span','muted',r.status==='ошибка сценария'?'Сценарий не собрался':(['сценарий в очереди','генерирует сценарий'].indexOf(r.status)>=0?'Сценарий готовится':'Выбери способ съёмки в боте'),actions);
+    if(r.status==='ошибка сценария'){
+      var retry=el('button','btn reel-action','Повторить сценарий',actions);retry.type='button';retry.addEventListener('click',function(){if(sendContentAction('retry_scenario',r.code)){retry.disabled=true;retry.textContent='В очереди'}})
+    }else if(['план готов','ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово'].indexOf(r.status)>=0){
+      var done=el('button','btn reel-action','Сняла и выложила',actions);done.type='button';done.addEventListener('click',function(){if(sendContentAction('mark_published',r.code)){done.disabled=true;done.textContent='Отправляю…'}})
+    }else if(r.status==='опубликовано')el('span','reel-done','✓ Опубликовано',actions);
+  }
 }
 function vContent(d){
   title('Контент','',''); app.lastChild.textContent='';app.lastChild.appendChild(document.createTextNode('Что в '));el('em',null,'работе',app.lastChild);
   var tracking=d.content_tracking||{},track=el('div','card tracking-card',null,app);el('div','lbl','Статистика своих Reels',track);
+  el('div','checkpoint-at',(tracking.reels||[]).length+' публикаций в трекере · замеры 48 ч и 7 дн',track);
   if(tracking.status==='connected'){
-    el('p',null,'Бот сам находит публикации @katyarta и сохраняет срезы за 48 часов и 7 дней. Свои ссылки и цифры присылать не нужно.',track);
+    el('p',null,'Бот сам находит публикации @katyarta и сохраняет просмотры, охват и реакции через 48 часов и 7 дней.',track);
     if(tracking.last_success)el('div','checkpoint-at','последняя успешная проверка '+dtm(tracking.last_success),track);
   }else if(tracking.status==='error'){
-    el('p',null,'Последняя автоматическая проверка Instagram завершилась ошибкой. Бот попробует снова при следующем обновлении. Свои ссылки и цифры присылать не нужно.',track);
+    el('p',null,'Последний автоматический сбор Instagram завершился ошибкой. Просмотры, охват и реакции пока не обновились.',track);
   }else if(tracking.status==='pending'){
-    el('p',null,'Официальный доступ сохранён, ждём первый успешный сбор Instagram Insights. Свои ссылки и цифры присылать не нужно.',track);
+    el('p',null,'Доступ сохранён, ждём первый успешный сбор Instagram Insights. После него бот начнёт обновлять замеры автоматически.',track);
   }else{
-    el('p',null,'Автоматический сбор включится после подключения официального Instagram Insights. Свои ссылки и цифры присылать не нужно.',track);
+    el('p',null,'Instagram Insights не подключён, поэтому просмотры, охват и реакции сейчас не собираются. После подключения бот будет обновлять их сам.',track);
   }
   var all=d.content||[];
   var active=all.filter(function(r){return r.status!=='показано'});
