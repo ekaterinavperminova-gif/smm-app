@@ -58,7 +58,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;padding:8px 0;
 .grp{font-size:15px;font-weight:500;margin:19px 0 8px}.grp span{font-size:11px;color:var(--moss);margin-left:6px}
 .tracking-card{border-color:rgba(111,115,88,.28);padding:15px 17px}.tracking-card .lbl{margin-bottom:5px}.tracking-card p{font-size:12px;line-height:1.5;color:var(--moss);margin:3px 0}.publication-metrics{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.publication-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--moss)}.publication-head b{font-weight:500;color:var(--text)}.publication-link{font-size:11px;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(201,169,110,.65)}.checkpoint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.checkpoint{padding:10px 11px;background:var(--card-soft);border-radius:11px;min-width:0}.checkpoint-title{font-size:11px;color:var(--accent);font-weight:500}.checkpoint-at{font-size:10px;color:var(--moss);margin-top:2px}.checkpoint-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;margin-top:8px}.checkpoint-value{font-size:10px;color:var(--moss)}.checkpoint-value b{display:block;color:var(--text);font-size:13px;font-weight:500;margin-top:1px}.checkpoint-empty{font-size:11px;color:var(--moss);line-height:1.45;margin-top:7px}
 .reel a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--gold);font-size:13px}.reel .tags{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px;font-size:11px;color:var(--olive)}.reel .iv{color:var(--accent);font-size:13px;font-weight:500}.reel .ver{font-size:12px;color:var(--moss);margin-top:8px;white-space:pre-line}
-.reel-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}.reel-actions .btn{min-height:40px}.btn.reel-action{background:var(--accent);color:var(--bg)}.btn.reel-open{padding-left:0;background:transparent;color:var(--olive)}.reel-done{font-size:11px;color:var(--olive);font-weight:500}.scenario-text{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.6 Inter,system-ui,sans-serif;color:var(--text)}.scenario-missing{margin-top:10px;color:var(--moss);font-size:13px}
+.reel-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}.reel-actions .btn{min-height:40px}.btn.reel-action{background:var(--accent);color:var(--bg)}.btn.reel-open{padding-left:0;background:transparent;color:var(--olive)}.reel-done{font-size:11px;color:var(--olive);font-weight:500}.reel-action-note{margin-top:5px;text-align:right;font-size:10px;line-height:1.4;color:var(--moss)}.content-archive{margin-top:18px}.scenario-text{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.6 Inter,system-ui,sans-serif;color:var(--text)}.scenario-missing{margin-top:10px;color:var(--moss);font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:13px}th{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--moss);font-weight:500;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 .empty{color:var(--moss);text-align:center;padding:20px 10px;font-size:13px}.msg{min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}.msg h1{margin:0}
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:430px;margin:0 auto;background:rgba(250,244,234,.96);border:1px solid rgba(184,169,149,.5);border-radius:19px;display:flex;padding:6px;z-index:5;box-shadow:0 8px 26px rgba(87,14,28,.09);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -90,6 +90,7 @@ var app=document.getElementById('app'),nav=document.getElementById('nav');
 var NS='http://www.w3.org/2000/svg';
 var TABS=[['content','Контент','play'],['analytics','Аналитика','chart'],['strategy','Стратегия','target'],['budget','Бюджет','wallet']];
 var DATA=null,TAB='content',GOALS={short:[],long:[]},MEASUREMENTS={},ANALYTICS_PLATFORM='instagram';
+var PENDING_CONTENT_ACTION=null,CONTENT_REFRESHING=false;
 var SERIES_VISIBLE={instagram:true,telegram:true,youtube:true,tiktok:true,max:true,vk:true};
 var SERIES_COLORS={instagram:'#82091B',telegram:'#6F7358',youtube:'#570E1C',tiktok:'#20201E',max:'#C9A96E',vk:'#8A3542'};
 var MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
@@ -499,7 +500,7 @@ function funnel(p,f){
   el('div','muted','на '+dtm(f.as_of),c).style.marginTop='8px';
 }
 
-var GROUPS=[['выбрано','Выбрано'],['сценарий в очереди','Сценарий в очереди'],['генерирует сценарий','Пишу сценарий'],['ошибка сценария','Ошибка сценария'],['план готов','Сценарий готов'],['ждёт съёмки','Ждёт съёмки'],['ждёт кредитов','Ждёт кредитов HeyGen'],['ждёт сборки','Ждёт монтажа'],['собирается','На монтаже'],['в работе','В работе'],['готово','Готово'],['опубликовано','Опубликовано']];
+var GROUPS=[['выбрано','Выбрано'],['сценарий в очереди','Сценарий в очереди'],['генерирует сценарий','Пишу сценарий'],['ошибка сценария','Ошибка сценария'],['план готов','Сценарий готов'],['ждёт съёмки','Ждёт съёмки'],['ждёт кредитов','Ждёт кредитов HeyGen'],['ждёт сборки','Ждёт монтажа'],['собирается','На монтаже'],['в работе','В работе'],['готово','Готово']];
 function openLink(u,e){
   if(tg&&tg.openLink){e.preventDefault();try{tg.openLink(u)}catch(x){window.open(u,'_blank')}}
 }
@@ -528,14 +529,42 @@ function publicationMetrics(parent,pub,tracking){
   });
 }
 function sendContentAction(action,code){
+  if(action==='mark_published'&&PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code)return true;
+  if(action==='mark_published')PENDING_CONTENT_ACTION={code:code,attempts:0};
   var command=action==='mark_published'?'done':'retry';
   var url='https://t.me/SMM_arta_bot?start='+command+'_'+encodeURIComponent(code);
   try{
     if(tg&&typeof tg.openTelegramLink==='function')tg.openTelegramLink(url);
     else if(tg&&typeof tg.openLink==='function')tg.openLink(url);
     else window.location.href=url;
+    if(action==='mark_published')setTimeout(refreshAppData,1400);
     return true
-  }catch(e){toast('Не получилось открыть бота');return false}
+  }catch(e){if(PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code)PENDING_CONTENT_ACTION=null;toast('Не получилось открыть бота');return false}
+}
+function refreshAppData(){
+  if(CONTENT_REFRESHING||!DATA)return;
+  CONTENT_REFRESHING=true;
+  var shouldRetry=false;
+  var scrollY=window.scrollY||0;
+  loadData().then(function(d){
+    var pending=PENDING_CONTENT_ACTION;
+    if(pending){
+      pending.attempts++;
+      var isPublished=(d.content||[]).some(function(r){return r.code===pending.code&&r.status==='опубликовано'});
+      if(!isPublished){
+        if(pending.attempts<12)shouldRetry=true;
+        else{PENDING_CONTENT_ACTION=null;DATA=d;render();window.scrollTo(0,scrollY);toast('Не получилось подтвердить отметку. Открой приложение ещё раз')}
+        return;
+      }
+      PENDING_CONTENT_ACTION=null;
+      DATA=d;render();window.scrollTo(0,scrollY);toast('Рилс перемещён в архив «Опубликовано»');
+      return;
+    }
+    DATA=d;render();window.scrollTo(0,scrollY);
+  }).catch(function(){
+    var pending=PENDING_CONTENT_ACTION;
+    if(pending){pending.attempts++;if(pending.attempts<12)shouldRetry=true;else{PENDING_CONTENT_ACTION=null;toast('Не получилось обновить архив. Открой приложение ещё раз')}}
+  }).then(function(){CONTENT_REFRESHING=false;if(shouldRetry)setTimeout(refreshAppData,1100)});
 }
 function scenarioSheet(r){
   var back=el('div','sheet-backdrop',null,document.body);back.setAttribute('role','presentation');
@@ -561,14 +590,20 @@ function reel(p,r){
   if(r.publication)publicationMetrics(c,r.publication,DATA.content_tracking||{});
   if(r.status!=='показано'){
     var actions=el('div','reel-actions',null,c);
-    var canOpen=!!r.scenario||['план готов','ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово','опубликовано'].indexOf(r.status)>=0;
+    var canOpen=!!r.scenario||(!r.own_publication&&['план готов','ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово'].indexOf(r.status)>=0);
+    if(r.status==='опубликовано'){
+      if(r.scenario){var publishedOpen=el('button','btn reel-open','Открыть сценарий',actions);publishedOpen.type='button';publishedOpen.addEventListener('click',function(){scenarioSheet(r)})}
+      el('span','reel-done','✓ Опубликовано',actions);
+    }else{
     if(canOpen){var open=el('button','btn reel-open','Открыть сценарий',actions);open.type='button';open.addEventListener('click',function(){scenarioSheet(r)})}
     else el('span','muted',r.status==='ошибка сценария'?'Сценарий не собрался':(['сценарий в очереди','генерирует сценарий'].indexOf(r.status)>=0?'Сценарий готовится':'Выбери способ съёмки в боте'),actions);
     if(r.status==='ошибка сценария'){
       var retry=el('button','btn reel-action','Повторить сценарий',actions);retry.type='button';retry.addEventListener('click',function(){if(sendContentAction('retry_scenario',r.code)){retry.disabled=true;retry.textContent='В очереди'}})
     }else if(['план готов','ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово'].indexOf(r.status)>=0){
-      var done=el('button','btn reel-action','Сняла и выложила',actions);done.type='button';done.addEventListener('click',function(){if(sendContentAction('mark_published',r.code)){done.disabled=true;done.textContent='Отправляю…'}})
-    }else if(r.status==='опубликовано')el('span','reel-done','✓ Опубликовано',actions);
+      var done=el('button','btn reel-action','Сняла и выложила',actions);done.type='button';done.addEventListener('click',function(){sendContentAction('mark_published',r.code)});
+      el('div','reel-action-note','Бот сохранит отметку. Видео не отправляется',c);
+    }
+    }
   }
 }
 function vContent(d){
@@ -586,8 +621,8 @@ function vContent(d){
     el('p',null,'Instagram Insights не подключён, поэтому просмотры, охват и реакции сейчас не собираются. После подключения бот будет обновлять их сам.',track);
   }
   var all=d.content||[];
-  var active=all.filter(function(r){return r.status!=='показано'});
-  if(!active.length)el('div','card empty','Пока пусто: выбери идею кнопкой Беру в боте',app);
+  var active=all.filter(function(r){return r.status!=='показано'&&r.status!=='опубликовано'});
+  if(!active.length)el('div','card empty','В работе пока нет рилсов',app);
   GROUPS.forEach(function(g){
     var rs=all.filter(function(r){return r.status===g[0]});
     if(!rs.length)return;
@@ -600,6 +635,12 @@ function vContent(d){
     el('summary',null,'Показано в подборках: '+sh.length,det);
     sh.forEach(function(r){reel(det,r)});
   }
+  var published=all.filter(function(r){return r.status==='опубликовано'});
+  var archive=el('details','card archive content-archive',null,app);
+  el('summary',null,'Опубликовано · '+published.length,archive);
+  var archiveBody=el('div','archive-body',null,archive);
+  if(published.length)published.forEach(function(r){reel(archiveBody,r)});
+  else el('div','checkpoint-empty','Опубликованные рилсы появятся здесь после отметки «Сняла и выложила»',archiveBody);
 }
 function vBudget(d){
   title('Бюджет','',''); app.lastChild.textContent='';app.lastChild.appendChild(document.createTextNode('Кредиты '));el('em',null,'HeyGen',app.lastChild);
@@ -647,6 +688,8 @@ function start(){
     else msg('Не получилось загрузить данные','Проверь интернет и открой приложение заново из бота');
   });
 }
+document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshAppData()});
+window.addEventListener('focus',refreshAppData);
 start();
 })();
 </script>
