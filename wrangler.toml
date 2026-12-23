@@ -1,0 +1,12 @@
+name = "katyarta-smm-actions"
+main = "api/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+APP_ORIGIN = "https://ekaterinavperminova-gif.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "katyarta-smm-actions"
+database_id = "5ec6ccd6-3d20-4f60-903e-97f98529b375"

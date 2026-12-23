@@ -86,11 +86,12 @@ svg{display:block;width:100%;height:auto}.leg{display:flex;gap:16px;font-size:11
 'use strict';
 var tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
 try{if(tg){tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#F2E8D9');if(tg.setBackgroundColor)tg.setBackgroundColor('#F2E8D9')}}catch(e){}
+var ACTIONS_API='https://katyarta-smm-actions.cloud-personal.workers.dev';
 var app=document.getElementById('app'),nav=document.getElementById('nav');
 var NS='http://www.w3.org/2000/svg';
 var TABS=[['content','Контент','play'],['analytics','Аналитика','chart'],['strategy','Стратегия','target'],['budget','Бюджет','wallet']];
 var DATA=null,TAB='content',GOALS={short:[],long:[]},MEASUREMENTS={},ANALYTICS_PLATFORM='instagram';
-var PENDING_CONTENT_ACTION=null,CONTENT_REFRESHING=false;
+var PENDING_CONTENT_ACTION=null,CONTENT_REFRESHING=false,PUBLISHED_PENDING_KEY='smm-published-pending-v1';
 var SERIES_VISIBLE={instagram:true,telegram:true,youtube:true,tiktok:true,max:true,vk:true};
 var SERIES_COLORS={instagram:'#82091B',telegram:'#6F7358',youtube:'#570E1C',tiktok:'#20201E',max:'#C9A96E',vk:'#8A3542'};
 var MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
@@ -107,6 +108,9 @@ var PLATFORMS=[['instagram','Instagram','IG'],['telegram','Telegram','TG'],['you
 var GOAL_STORE={short:'smm-goals-short-v1',long:'smm-goals-long-v1'};
 function safeLocalGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function safeLocalSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function pendingPublishedCodes(){try{var v=JSON.parse(safeLocalGet(PUBLISHED_PENDING_KEY)||'[]');return Array.isArray(v)?v.filter(function(x){return typeof x==='string'}):[]}catch(e){return []}}
+function setPendingPublished(code,keep){var codes=pendingPublishedCodes().filter(function(x){return x!==code});if(keep)codes.push(code);safeLocalSet(PUBLISHED_PENDING_KEY,JSON.stringify(codes))}
+function overlayPendingPublished(d){var codes=pendingPublishedCodes();if(!codes.length)return d;var remaining=[];(d.content||[]).forEach(function(r){if(codes.indexOf(r.code)<0)return;if(r.status==='опубликовано')return;remaining.push(r.code);r.status='опубликовано'});safeLocalSet(PUBLISHED_PENDING_KEY,JSON.stringify(remaining));return d}
 function cloudGet(k){
   if(!(tg&&tg.CloudStorage&&typeof tg.CloudStorage.getItem==='function'))return Promise.resolve(safeLocalGet(k));
   return new Promise(function(resolve){var done=false;var finish=function(v){if(done)return;done=true;resolve(v)};try{tg.CloudStorage.getItem(k,function(err,v){if(!err&&typeof v==='string'&&v!==''){safeLocalSet(k,v);finish(v)}else finish(safeLocalGet(k))})}catch(e){finish(safeLocalGet(k))}setTimeout(function(){finish(safeLocalGet(k))},1800)})
@@ -530,16 +534,42 @@ function publicationMetrics(parent,pub,tracking){
 }
 function sendContentAction(action,code){
   if(action==='mark_published'&&PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code)return true;
-  if(action==='mark_published')PENDING_CONTENT_ACTION={code:code,attempts:0};
+  if(action==='mark_published'){
+    if(!tg||!tg.initData){toast('Открой приложение кнопкой в боте');return false}
+    PENDING_CONTENT_ACTION={code:code,attempts:0,requesting:true};
+    fetch(ACTIONS_API+'/actions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,code:code,initData:tg.initData})})
+      .then(function(r){if(!r.ok)throw new Error('request failed');return r.json()})
+      .then(function(result){
+        if(!result||!result.ok||!result.id)throw new Error('request rejected');
+        PENDING_CONTENT_ACTION={code:code,id:result.id,attempts:0};setPendingPublished(code,true);
+        var scrollY=window.scrollY||0;DATA=overlayPendingPublished(DATA);render();window.scrollTo(0,scrollY);
+        toast('Рилс перенесён в архив «Опубликовано»');setTimeout(refreshAppData,700);watchContentAction(result.id,code,0)
+      }).catch(function(){if(PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code&&PENDING_CONTENT_ACTION.requesting)PENDING_CONTENT_ACTION=null;toast('Не удалось сохранить отметку. Попробуй ещё раз')});
+    return true
+  }
   var command=action==='mark_published'?'done':'retry';
   var url='https://t.me/SMM_arta_bot?start='+command+'_'+encodeURIComponent(code);
   try{
     if(tg&&typeof tg.openTelegramLink==='function')tg.openTelegramLink(url);
     else if(tg&&typeof tg.openLink==='function')tg.openLink(url);
     else window.location.href=url;
-    if(action==='mark_published')setTimeout(refreshAppData,1400);
     return true
-  }catch(e){if(PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code)PENDING_CONTENT_ACTION=null;toast('Не получилось открыть бота');return false}
+  }catch(e){toast('Не получилось открыть бота');return false}
+}
+function watchContentAction(id,code,attempt){
+  if(attempt>=15)return;
+  setTimeout(function(){
+    fetch(ACTIONS_API+'/actions/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,initData:tg&&tg.initData||''})})
+      .then(function(r){if(!r.ok)throw new Error('status unavailable');return r.json()})
+      .then(function(result){
+        if(result.status==='failed'){
+          setPendingPublished(code,false);if(PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code)PENDING_CONTENT_ACTION=null;
+          refreshAppData();toast('Не удалось перенести рилс в архив. Попробуй ещё раз');return
+        }
+        if(result.status==='done'){if(PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code)setTimeout(refreshAppData,250);return}
+        watchContentAction(id,code,attempt+1)
+      }).catch(function(){watchContentAction(id,code,attempt+1)})
+  },2000)
 }
 function refreshAppData(){
   if(CONTENT_REFRESHING||!DATA)return;
@@ -553,9 +583,10 @@ function refreshAppData(){
       var isPublished=(d.content||[]).some(function(r){return r.code===pending.code&&r.status==='опубликовано'});
       if(!isPublished){
         if(pending.attempts<12)shouldRetry=true;
-        else{PENDING_CONTENT_ACTION=null;DATA=d;render();window.scrollTo(0,scrollY);toast('Не получилось подтвердить отметку. Открой приложение ещё раз')}
+        else{PENDING_CONTENT_ACTION=null;DATA=overlayPendingPublished(d);render();window.scrollTo(0,scrollY);toast('Отметка ждёт синхронизации, рилс остаётся в архиве')}
         return;
       }
+      setPendingPublished(pending.code,false);
       PENDING_CONTENT_ACTION=null;
       DATA=d;render();window.scrollTo(0,scrollY);toast('Рилс перемещён в архив «Опубликовано»');
       return;
@@ -601,7 +632,7 @@ function reel(p,r){
       var retry=el('button','btn reel-action','Повторить сценарий',actions);retry.type='button';retry.addEventListener('click',function(){if(sendContentAction('retry_scenario',r.code)){retry.disabled=true;retry.textContent='В очереди'}})
     }else if(['план готов','ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово'].indexOf(r.status)>=0){
       var done=el('button','btn reel-action','Сняла и выложила',actions);done.type='button';done.addEventListener('click',function(){sendContentAction('mark_published',r.code)});
-      el('div','reel-action-note','Бот сохранит отметку. Видео не отправляется',c);
+      el('div','reel-action-note','Рилс появится в архиве «Опубликовано»',c);
     }
     }
   }
@@ -681,7 +712,7 @@ function vBudget(d){
 }
 
 function start(){
-  loadData().then(function(d){DATA=d;return Promise.all([loadGoals(),loadMeasurements()])}).then(function(){render()},function(e){
+  loadData().then(function(d){DATA=overlayPendingPublished(d);return Promise.all([loadGoals(),loadMeasurements()])}).then(function(){render()},function(e){
     var c=e&&e.code;
     if(c==='nokey')msg('Открой приложение кнопкой в боте','Приложение открывается кнопкой в боте @SMM_arta_bot');
     else if(c==='decrypt')msg('Ключ устарел','Открой приложение заново из бота');
