@@ -91,7 +91,7 @@ var app=document.getElementById('app'),nav=document.getElementById('nav');
 var NS='http://www.w3.org/2000/svg';
 var TABS=[['content','Контент','play'],['analytics','Аналитика','chart'],['strategy','Стратегия','target'],['budget','Бюджет','wallet']];
 var DATA=null,TAB='content',GOALS={short:[],long:[]},MEASUREMENTS={},ANALYTICS_PLATFORM='instagram';
-var PENDING_CONTENT_ACTION=null,CONTENT_REFRESHING=false,SHOT_PENDING_KEY='smm-shot-pending-v1',PUBLISHED_PENDING_KEY='smm-published-pending-v1';
+var PENDING_CONTENT_ACTIONS={},CONTENT_REFRESHING=false,SHOT_PENDING_KEY='smm-shot-pending-v1',PUBLISHED_PENDING_KEY='smm-published-pending-v1';
 var SERIES_VISIBLE={instagram:true,telegram:true,youtube:true,tiktok:true,max:true,vk:true};
 var SERIES_COLORS={instagram:'#82091B',telegram:'#6F7358',youtube:'#570E1C',tiktok:'#20201E',max:'#C9A96E',vk:'#8A3542'};
 var MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
@@ -534,18 +534,19 @@ function publicationMetrics(parent,pub,tracking){
 }
 function sendContentAction(action,code){
   if(action==='mark_shot'||action==='mark_published'){
-    if(PENDING_CONTENT_ACTION){if(PENDING_CONTENT_ACTION.code===code&&PENDING_CONTENT_ACTION.action===action)return true;toast('Дождись сохранения предыдущей отметки');return false}
+    var pendingKey=code;
+    if(PENDING_CONTENT_ACTIONS[pendingKey]){if(PENDING_CONTENT_ACTIONS[pendingKey].action===action)return true;toast('Дождись сохранения этой карточки');return false}
     if(!tg||!tg.initData){toast('Открой приложение кнопкой в боте');return false}
-    PENDING_CONTENT_ACTION={code:code,action:action,attempts:0,requesting:true};
+    PENDING_CONTENT_ACTIONS[pendingKey]={code:code,action:action,attempts:0,requesting:true};
     fetch(ACTIONS_API+'/actions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,code:code,initData:tg.initData})})
       .then(function(r){if(!r.ok)throw new Error('request failed');return r.json()})
       .then(function(result){
         if(!result||!result.ok||!result.id)throw new Error('request rejected');
-        PENDING_CONTENT_ACTION={code:code,action:action,id:result.id,attempts:0};setPendingContentAction(action,code,true);
+        PENDING_CONTENT_ACTIONS[pendingKey]={code:code,action:action,id:result.id,attempts:0};setPendingContentAction(action,code,true);
         var scrollY=window.scrollY||0;DATA=overlayPendingContent(DATA);render();window.scrollTo(0,scrollY);
         toast(action==='mark_shot'?'Рилс перенесён в «Ждёт публикации»':'Рилс перенесён в «Опубликовано»');
         setTimeout(refreshAppData,700);watchContentAction(result.id,code,action,0)
-      }).catch(function(){if(PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code&&PENDING_CONTENT_ACTION.requesting)PENDING_CONTENT_ACTION=null;toast('Не удалось сохранить отметку. Попробуй ещё раз')});
+      }).catch(function(){if(PENDING_CONTENT_ACTIONS[pendingKey]&&PENDING_CONTENT_ACTIONS[pendingKey].requesting)delete PENDING_CONTENT_ACTIONS[pendingKey];toast('Не удалось сохранить отметку. Попробуй ещё раз')});
     return true
   }
   var command='retry';
@@ -558,16 +559,17 @@ function sendContentAction(action,code){
   }catch(e){toast('Не получилось открыть бота');return false}
 }
 function watchContentAction(id,code,action,attempt){
+  var pendingKey=code;
   if(attempt>=15)return;
   setTimeout(function(){
     fetch(ACTIONS_API+'/actions/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,initData:tg&&tg.initData||''})})
       .then(function(r){if(!r.ok)throw new Error('status unavailable');return r.json()})
       .then(function(result){
         if(result.status==='failed'){
-          setPendingContentAction(action,code,false);if(PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code)PENDING_CONTENT_ACTION=null;
+          setPendingContentAction(action,code,false);delete PENDING_CONTENT_ACTIONS[pendingKey];
           refreshAppData();toast('Не удалось обновить этап рилса. Попробуй ещё раз');return
         }
-        if(result.status==='done'){if(PENDING_CONTENT_ACTION&&PENDING_CONTENT_ACTION.code===code)setTimeout(refreshAppData,250);return}
+        if(result.status==='done'){if(PENDING_CONTENT_ACTIONS[pendingKey])setTimeout(refreshAppData,250);return}
         watchContentAction(id,code,action,attempt+1)
       }).catch(function(){watchContentAction(id,code,action,attempt+1)})
   },2000)
@@ -575,29 +577,29 @@ function watchContentAction(id,code,action,attempt){
 function refreshAppData(){
   if(CONTENT_REFRESHING||!DATA)return;
   CONTENT_REFRESHING=true;
-  var shouldRetry=false;
+  var shouldRetry=false,showTimeout=false;
   var scrollY=window.scrollY||0;
   loadData().then(function(d){
-    var pending=PENDING_CONTENT_ACTION;
-    if(pending){
+    Object.keys(PENDING_CONTENT_ACTIONS).forEach(function(key){
+      var pending=PENDING_CONTENT_ACTIONS[key];
       pending.attempts++;
       var targetStatus=pending.action==='mark_shot'?'ждёт публикации':'опубликовано';
-      var reachedTarget=(d.content||[]).some(function(r){return r.code===pending.code&&r.status===targetStatus});
+      var reachedTarget=(d.content||[]).some(function(r){return r.code===pending.code&&(r.status===targetStatus||(pending.action==='mark_shot'&&r.status==='опубликовано'))});
       if(!reachedTarget){
         if(pending.attempts<12)shouldRetry=true;
-        else{PENDING_CONTENT_ACTION=null;DATA=overlayPendingContent(d);render();window.scrollTo(0,scrollY);toast('Отметка ждёт синхронизации, этап рилса сохранён на экране')}
+        else{delete PENDING_CONTENT_ACTIONS[key];showTimeout=true}
         return;
       }
       setPendingContentAction(pending.action,pending.code,false);
-      PENDING_CONTENT_ACTION=null;
-      DATA=overlayPendingContent(d);render();window.scrollTo(0,scrollY);
-      toast(pending.action==='mark_shot'?'Рилс теперь ждёт публикации':'Рилс перемещён в «Опубликовано»');
-      return;
-    }
-    DATA=d;render();window.scrollTo(0,scrollY);
+      delete PENDING_CONTENT_ACTIONS[key];
+    });
+    DATA=overlayPendingContent(d);render();window.scrollTo(0,scrollY);
+    if(showTimeout)toast('Некоторые отметки ещё синхронизируются, карточки пока оставлены на экране');
   }).catch(function(){
-    var pending=PENDING_CONTENT_ACTION;
-    if(pending){pending.attempts++;if(pending.attempts<12)shouldRetry=true;else{PENDING_CONTENT_ACTION=null;DATA=overlayPendingContent(DATA);render();toast('Не получилось обновить этап. Открой приложение ещё раз')}}
+    var pendingKeys=Object.keys(PENDING_CONTENT_ACTIONS);
+    pendingKeys.forEach(function(key){var pending=PENDING_CONTENT_ACTIONS[key];pending.attempts++;if(pending.attempts<12)shouldRetry=true;else{delete PENDING_CONTENT_ACTIONS[key];showTimeout=true}});
+    DATA=overlayPendingContent(DATA);render();
+    if(showTimeout)toast('Некоторые отметки не удалось обновить, открой приложение ещё раз');
   }).then(function(){CONTENT_REFRESHING=false;if(shouldRetry)setTimeout(refreshAppData,1100)});
 }
 function scenarioSheet(r){
