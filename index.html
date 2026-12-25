@@ -504,7 +504,7 @@ function funnel(p,f){
   el('div','muted','на '+dtm(f.as_of),c).style.marginTop='8px';
 }
 
-var SHOOT_STATUSES=['ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово'];
+var SHOOT_STATUSES=['план готов','ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово'];
 function openLink(u,e){
   if(tg&&tg.openLink){e.preventDefault();try{tg.openLink(u)}catch(x){window.open(u,'_blank')}}
 }
