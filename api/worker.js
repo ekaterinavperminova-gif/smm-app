@@ -79,7 +79,7 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
       if (!(await validateInitData(body.initData, env))) return json({ error: "unauthorized" }, 401, origin);
-      if (body.action !== "mark_published" || typeof body.code !== "string" || !/^[A-Za-z0-9_-]{8,40}$/.test(body.code)) {
+      if (!(["mark_shot", "mark_published"].includes(body.action)) || typeof body.code !== "string" || !/^[A-Za-z0-9_-]{8,40}$/.test(body.code)) {
         return json({ error: "bad_action" }, 400, origin);
       }
 
