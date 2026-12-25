@@ -504,7 +504,7 @@ function funnel(p,f){
   el('div','muted','на '+dtm(f.as_of),c).style.marginTop='8px';
 }
 
-var GROUPS=[['выбрано','Выбрано'],['сценарий в очереди','Сценарий в очереди'],['генерирует сценарий','Пишу сценарий'],['ошибка сценария','Ошибка сценария'],['план готов','Сценарий готов',['ждёт съёмки']],['ждёт кредитов','Ждёт кредитов HeyGen'],['ждёт сборки','Ждёт монтажа'],['собирается','На монтаже'],['в работе','В работе'],['готово','Готово']];
+var READY_STATUSES=['план готов','ждёт съёмки','ждёт кредитов','ждёт сборки','собирается','в работе','готово'];
 function openLink(u,e){
   if(tg&&tg.openLink){e.preventDefault();try{tg.openLink(u)}catch(x){window.open(u,'_blank')}}
 }
@@ -652,14 +652,11 @@ function vContent(d){
     el('p',null,'Instagram Insights не подключён, поэтому просмотры, охват и реакции сейчас не собираются. После подключения бот будет обновлять их сам.',track);
   }
   var all=d.content||[];
-  var active=all.filter(function(r){return r.status!=='показано'&&r.status!=='опубликовано'});
-  if(!active.length)el('div','card empty','В работе пока нет рилсов',app);
-  GROUPS.forEach(function(g){
-    var rs=all.filter(function(r){return r.status===g[0]||(g[2]||[]).indexOf(r.status)>=0});
-    if(!rs.length)return;
-    var h=el('div','grp',g[1],app);el('span',null,String(rs.length),h);
-    rs.forEach(function(r){reel(app,r)});
-  });
+  var ready=all.filter(function(r){return READY_STATUSES.indexOf(r.status)>=0});
+  if(ready.length){
+    var h=el('div','grp','Сценарий готов',app);el('span',null,String(ready.length),h);
+    ready.forEach(function(r){reel(app,r)});
+  }else el('div','card empty','В работе пока нет рилсов',app);
   var sh=all.filter(function(r){return r.status==='показано'});
   if(sh.length){
     var det=el('details',null,null,app);det.style.marginTop='18px';
