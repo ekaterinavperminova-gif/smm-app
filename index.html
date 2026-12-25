@@ -657,12 +657,6 @@ function vContent(d){
     var h=el('div','grp','Сценарий готов',app);el('span',null,String(ready.length),h);
     ready.forEach(function(r){reel(app,r)});
   }else el('div','card empty','В работе пока нет рилсов',app);
-  var sh=all.filter(function(r){return r.status==='показано'});
-  if(sh.length){
-    var det=el('details',null,null,app);det.style.marginTop='18px';
-    el('summary',null,'Показано в подборках: '+sh.length,det);
-    sh.forEach(function(r){reel(det,r)});
-  }
   var published=all.filter(function(r){return r.status==='опубликовано'});
   var archive=el('details','card archive content-archive',null,app);
   el('summary',null,'Опубликовано · '+published.length,archive);
