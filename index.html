@@ -504,7 +504,7 @@ function funnel(p,f){
   el('div','muted','на '+dtm(f.as_of),c).style.marginTop='8px';
 }
 
-var GROUPS=[['выбрано','Выбрано'],['сценарий в очереди','Сценарий в очереди'],['генерирует сценарий','Пишу сценарий'],['ошибка сценария','Ошибка сценария'],['план готов','Сценарий готов'],['ждёт съёмки','Ждёт съёмки'],['ждёт кредитов','Ждёт кредитов HeyGen'],['ждёт сборки','Ждёт монтажа'],['собирается','На монтаже'],['в работе','В работе'],['готово','Готово']];
+var GROUPS=[['выбрано','Выбрано'],['сценарий в очереди','Сценарий в очереди'],['генерирует сценарий','Пишу сценарий'],['ошибка сценария','Ошибка сценария'],['план готов','Сценарий готов',['ждёт съёмки']],['ждёт кредитов','Ждёт кредитов HeyGen'],['ждёт сборки','Ждёт монтажа'],['собирается','На монтаже'],['в работе','В работе'],['готово','Готово']];
 function openLink(u,e){
   if(tg&&tg.openLink){e.preventDefault();try{tg.openLink(u)}catch(x){window.open(u,'_blank')}}
 }
@@ -655,7 +655,7 @@ function vContent(d){
   var active=all.filter(function(r){return r.status!=='показано'&&r.status!=='опубликовано'});
   if(!active.length)el('div','card empty','В работе пока нет рилсов',app);
   GROUPS.forEach(function(g){
-    var rs=all.filter(function(r){return r.status===g[0]});
+    var rs=all.filter(function(r){return r.status===g[0]||(g[2]||[]).indexOf(r.status)>=0});
     if(!rs.length)return;
     var h=el('div','grp',g[1],app);el('span',null,String(rs.length),h);
     rs.forEach(function(r){reel(app,r)});
